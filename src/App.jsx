@@ -536,16 +536,16 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="page">
       <TopNav onResetWorkspace={handleResetWorkspace} isProcessing={false} />
 
-      <main className="workspace">
+      <main>
         {banner && (
-          <div className={`alert-banner ${banner.type}`} role="status">
+          <div className={`notice-banner ${banner.type}`} role="status">
             <span>{banner.message}</span>
             <button
               type="button"
-              className="btn btn-ghost btn-sm"
+              className="btn-sm"
               onClick={() => setBanner(null)}
             >
               Dismiss
@@ -553,55 +553,47 @@ export default function App() {
           </div>
         )}
 
-        <div className="top-grid">
-          <InputPanel
-            inputText={inputText}
-            fileName={fileName}
-            fileFormat={fileFormat}
-            onTextChange={handleTextChange}
-            onFileUpload={handleFileUpload}
-            onLoadSampleText={handleLoadSampleText}
-            onLoadSampleCsv={handleLoadSampleCsv}
-            onClearInput={handleClearInput}
-          />
+        <InputPanel
+          inputText={inputText}
+          fileName={fileName}
+          fileFormat={fileFormat}
+          onTextChange={handleTextChange}
+          onFileUpload={handleFileUpload}
+          onLoadSampleText={handleLoadSampleText}
+          onLoadSampleCsv={handleLoadSampleCsv}
+          onClearInput={handleClearInput}
+        />
 
-          <SanitizationControls
-            redactionMode={redactionMode}
-            selectedProfileId={selectedProfileId}
-            selectedProfile={selectedProfile}
-            hasManualOverride={hasManualOverride}
-            enabledCategories={enabledCategories}
-            onModeChange={handleModeChange}
-            onProfileChange={handleProfileChange}
-            onToggleCategory={handleToggleCategory}
-            onReprocess={handleReprocess}
-            canReprocess={!pipelineResult.isEmpty}
-          />
-        </div>
-
-        <div className="middle-grid">
-          <DetectionPanel
-            detection={pipelineResult.detection}
-            enabledCategories={enabledCategories}
-          />
-
-          <AssurancePanel
-            verification={activeVerification}
-            onRescan={handleRescan}
-            onReprocess={handleReprocess}
-            canScan={!pipelineResult.isEmpty && !pipelineResult.error}
-          />
-        </div>
+        <SanitizationControls
+          redactionMode={redactionMode}
+          selectedProfileId={selectedProfileId}
+          selectedProfile={selectedProfile}
+          hasManualOverride={hasManualOverride}
+          enabledCategories={enabledCategories}
+          onModeChange={handleModeChange}
+          onProfileChange={handleProfileChange}
+          onToggleCategory={handleToggleCategory}
+          onReprocess={handleReprocess}
+          canReprocess={!pipelineResult.isEmpty}
+        />
 
         <ComparisonWorkspace
           hasInput={!pipelineResult.isEmpty}
           isProcessing={false}
           fileFormat={fileFormat}
+          redactionMode={redactionMode}
           originalSegments={pipelineResult.originalSegments}
           sanitizedSegments={pipelineResult.sanitizedSegments}
           csvResult={pipelineResult.csvResult}
           originalCount={pipelineResult.detection.totalCount}
           sanitizedCount={pipelineResult.appliedCount}
+        />
+
+        <AssurancePanel
+          verification={activeVerification}
+          onRescan={handleRescan}
+          onReprocess={handleReprocess}
+          canScan={!pipelineResult.isEmpty && !pipelineResult.error}
         />
 
         <AuditExportPanel
@@ -613,6 +605,11 @@ export default function App() {
           onDownloadCsv={handleDownloadCsv}
           onDownloadAuditJson={handleDownloadAuditJson}
           onClearSession={handleClearSession}
+        />
+
+        <DetectionPanel
+          detection={pipelineResult.detection}
+          enabledCategories={enabledCategories}
         />
       </main>
     </div>

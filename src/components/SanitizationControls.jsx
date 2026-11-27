@@ -15,95 +15,73 @@ export function SanitizationControls({
   canReprocess
 }) {
   return (
-    <section className="panel" aria-label="Sanitization Controls">
-      <div className="panel-header">
-        <div className="panel-title-group">
-          <span className="panel-kicker">02 // POLICY &amp; REDACTION</span>
-          <h2 className="panel-title">Sanitization Controls</h2>
+    <section className="section" aria-label="Sanitization Controls">
+      <div className="section-head">
+        <h2 className="section-title">How should we hide it?</h2>
+        <div className="meta-line">
+          {hasManualOverride ? (
+            <span className="pill-badge warn">Custom category override</span>
+          ) : (
+            <span className="pill-badge teal">{selectedProfile.name} defaults</span>
+          )}
+        </div>
+      </div>
+
+      <div className="row">
+        <div className="seg" role="group" aria-label="Redaction mode">
+          {Object.values(REDACTION_MODES).map((mode) => {
+            const isActive = redactionMode === mode.key;
+            return (
+              <button
+                key={mode.key}
+                type="button"
+                aria-pressed={isActive}
+                title={mode.description}
+                onClick={() => onModeChange(mode.key)}
+              >
+                {mode.label}
+              </button>
+            );
+          })}
         </div>
 
-        <button
-          type="button"
-          className="btn btn-primary btn-sm"
-          onClick={onReprocess}
-          disabled={!canReprocess}
+        <select
+          className="select-control"
+          value={selectedProfileId}
+          onChange={(e) => onProfileChange(e.target.value)}
+          aria-label="Privacy policy profile"
         >
+          {PROFILE_LIST.map((profile) => (
+            <option key={profile.id} value={profile.id}>
+              {profile.name}
+            </option>
+          ))}
+        </select>
+
+        <button type="button" onClick={onReprocess} disabled={!canReprocess}>
           Reprocess
         </button>
       </div>
 
-      <div className="panel-body">
-        <div className="control-section">
-          <span className="control-label">Redaction Mode</span>
-          <div className="segmented-group" role="radiogroup" aria-label="Redaction mode">
-            {Object.values(REDACTION_MODES).map((mode) => {
-              const isActive = redactionMode === mode.key;
-              return (
-                <button
-                  key={mode.key}
-                  type="button"
-                  role="radio"
-                  aria-checked={isActive}
-                  className={`mode-card ${isActive ? 'active' : ''}`}
-                  onClick={() => onModeChange(mode.key)}
-                >
-                  <span className="mode-card-title">{mode.label}</span>
-                  <span className="mode-card-desc">{mode.description}</span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      <div className="chips" role="group" aria-label="PII categories">
+        {CATEGORY_ORDER.map((catKey) => {
+          const cat = PII_CATEGORIES[catKey];
+          const enabled = Boolean(enabledCategories[catKey]);
+          return (
+            <label key={catKey}>
+              <input
+                type="checkbox"
+                checked={enabled}
+                onChange={() => onToggleCategory(catKey)}
+              />
+              <span>{cat.label}</span>
+            </label>
+          );
+        })}
+      </div>
 
-        <div className="control-section">
-          <span className="control-label">Privacy Policy Profile</span>
-          <div className="policy-select-row">
-            <select
-              className="select-input"
-              value={selectedProfileId}
-              onChange={(e) => onProfileChange(e.target.value)}
-              aria-label="Privacy policy profile"
-            >
-              {PROFILE_LIST.map((profile) => (
-                <option key={profile.id} value={profile.id}>
-                  {profile.name}
-                </option>
-              ))}
-            </select>
-            {hasManualOverride ? (
-              <span className="badge badge-orange">Custom Override Active</span>
-            ) : (
-              <span className="badge badge-lime">Profile Defaults</span>
-            )}
-          </div>
-          <div className="policy-note">
-            <div>{selectedProfile.summary}</div>
-            <div className="policy-disclaimer">{selectedProfile.disclaimer}</div>
-          </div>
-        </div>
-
-        <div className="control-section">
-          <span className="control-label">Category Controls (Manual Overrides)</span>
-          <div className="category-toggles">
-            {CATEGORY_ORDER.map((catKey) => {
-              const cat = PII_CATEGORIES[catKey];
-              const enabled = Boolean(enabledCategories[catKey]);
-              return (
-                <label
-                  key={catKey}
-                  className={`cat-toggle ${enabled ? 'enabled' : ''}`}
-                >
-                  <span>{cat.label}</span>
-                  <input
-                    type="checkbox"
-                    checked={enabled}
-                    onChange={() => onToggleCategory(catKey)}
-                  />
-                </label>
-              );
-            })}
-          </div>
-        </div>
+      <div className="policy-caption">
+        {selectedProfile.summary} {selectedProfile.disclaimer}
       </div>
     </section>
   );

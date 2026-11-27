@@ -3,12 +3,12 @@ import React from 'react';
 function formatLogTime(isoString) {
   try {
     return new Date(isoString).toLocaleTimeString([], {
-      hour: '2-digit',
+      hour: 'numeric',
       minute: '2-digit',
       second: '2-digit'
     });
   } catch {
-    return '--:--:--';
+    return '--:--';
   }
 }
 
@@ -23,66 +23,60 @@ export function AuditExportPanel({
   onClearSession
 }) {
   return (
-    <section className="panel" aria-label="Privacy Session Log and Exports">
-      <div className="panel-header">
-        <div className="panel-title-group">
-          <span className="panel-kicker">06 // AUDIT &amp; EXPORT</span>
-          <h2 className="panel-title">Privacy Session Log &amp; Safe Exports</h2>
-        </div>
-
-        <div className="btn-row">
+    <>
+      <section className="section" aria-label="Export cleaned files and audit report">
+        <div className="row">
           <button
             type="button"
-            className="btn btn-sm"
+            className="primary"
             onClick={onDownloadTxt}
             disabled={!canExportTxt}
           >
-            Download Sanitized TXT
+            Download cleaned TXT
           </button>
-          <button
-            type="button"
-            className="btn btn-sm"
-            onClick={onDownloadCsv}
-            disabled={!canExportCsv}
-          >
-            Download Sanitized CSV
+          <button type="button" onClick={onDownloadCsv} disabled={!canExportCsv}>
+            Download cleaned CSV
           </button>
-          <button
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={onDownloadAuditJson}
-            disabled={!canExportAudit}
-          >
-            Download Audit JSON
+          <button type="button" onClick={onDownloadAuditJson} disabled={!canExportAudit}>
+            Download audit report (JSON)
           </button>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={onClearSession}>
-            Clear Session
+          <button type="button" className="btn-subtle" onClick={onClearSession}>
+            Start over
           </button>
         </div>
-      </div>
-
-      <div className="panel-body">
-        <div className="meta-strip">
-          <span>
-            Zero raw document text, zero complete PII values, and zero pseudonym mappings are written to logs or audit JSON.
-          </span>
-          <span className="badge">{activityLog.length} event(s)</span>
+        <div className="fine">
+          Audit reports contain counts, policy settings, and verification status only — never original text, PII values, or pseudonym mappings.
         </div>
+      </section>
 
+      <details className="panel-details">
+        <summary>
+          <span>Activity log ({activityLog.length} events)</span>
+          <span className="summary-hint">Local session record</span>
+        </summary>
         {activityLog.length === 0 ? (
-          <div className="empty-state">No session events recorded yet.</div>
+          <p className="fine">No events recorded yet.</p>
         ) : (
-          <div className="log-list" role="log" aria-label="Privacy Session Log">
-            {activityLog.map((entry) => (
-              <div key={entry.id} className="log-item">
-                <span className="log-time">{formatLogTime(entry.timestamp)}</span>
-                <span className="log-action">{entry.action}</span>
-                <span className="log-detail">{entry.detail}</span>
-              </div>
-            ))}
-          </div>
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Action</th>
+                <th>Details</th>
+              </tr>
+            </thead>
+            <tbody>
+              {activityLog.map((entry) => (
+                <tr key={entry.id}>
+                  <td className="mono-cell">{formatLogTime(entry.timestamp)}</td>
+                  <td className="mono-cell">{entry.action}</td>
+                  <td>{entry.detail}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         )}
-      </div>
-    </section>
+      </details>
+    </>
   );
 }
